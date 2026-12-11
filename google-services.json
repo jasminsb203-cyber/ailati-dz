@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "646530036957",
+    "project_id": "ailati-dz",
+    "storage_bucket": "ailati-dz.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:646530036957:android:450d661d9ef2bc6982d734",
+        "android_client_info": {
+          "package_name": "dz.ailati.ailati_dz"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "646530036957-ns41bhfpk0djgbam66e2ospmuo90ilv9.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAHpNhbByBJF2bOB5AHktau1Tu5OxWEoNc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "646530036957-ns41bhfpk0djgbam66e2ospmuo90ilv9.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
