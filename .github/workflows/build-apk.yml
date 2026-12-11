@@ -1,3 +1,4 @@
+
 name: Build Android APK
 
 on:
@@ -16,9 +17,6 @@ jobs:
       - name: Checkout source
         uses: actions/checkout@v5
 
-      - name: Extract project ZIP
-        run: unzip -o ailati_dz_flutter_starter_v05_email_ui.zip -d .
-
       - name: Set up Java
         uses: actions/setup-java@v5
         with:
@@ -31,8 +29,14 @@ jobs:
           channel: stable
           cache: true
 
+      - name: Extract Flutter project
+        run: unzip -o ailati_dz_flutter_starter_v06_firebase.zip -d .
+
       - name: Generate Android project files
         run: flutter create --platforms=android --org dz.ailati --project-name ailati_dz .
+
+      - name: Configure Firebase Android
+        run: python3 tool_configure_firebase.py
 
       - name: Get dependencies
         run: flutter pub get
