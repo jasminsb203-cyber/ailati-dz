@@ -1,9 +1,9 @@
-
-name: Build Ailati DZ APK
+name: Build Android APK
 
 on:
-  push: {}
-  workflow_dispatch: {}
+  push:
+    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -11,35 +11,39 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
-      - name: Checkout
+      - name: Checkout source
         uses: actions/checkout@v4
 
-      - name: Setup Java
+      - name: Extract project ZIP
+        run: unzip -o ailati_dz_flutter_starter_v05_email_ui.zip -d .
+
+      - name: Set up Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
 
-      - name: Setup Flutter
+      - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
           channel: stable
+          cache: true
 
-      - name: Extract project ZIP
-        run: unzip -o ailati_dz_flutter_starter_v04_github.zip -d .
-
-      - name: Generate Android files
+      - name: Generate Android project files
         run: flutter create --platforms=android --org dz.ailati --project-name ailati_dz .
 
-      - name: Install dependencies
+      - name: Get dependencies
         run: flutter pub get
 
-      - name: Build APK
+      - name: Build release APK
         run: flutter build apk --release
 
-      - name: Save APK
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: ailati-dz-apk
+          name: ailati-dz-android-apk
           path: build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+          retention-days: 14
