@@ -2,8 +2,8 @@
 name: Build Ailati DZ APK
 
 on:
-  push:
-    workflow_dispatch
+  push: {}
+  workflow_dispatch: {}
 
 permissions:
   contents: read
