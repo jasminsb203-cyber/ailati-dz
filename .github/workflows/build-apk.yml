@@ -30,7 +30,7 @@ jobs:
           cache: true
 
       - name: Extract Flutter project
-        run: unzip -o ailati_dz_flutter_starter_v06_firebase.zip -d .
+        run: unzip -o ailati_dz_flutter_starter_v06_firebase_fixed.zip -d .
 
       - name: Generate Android project files
         run: flutter create --platforms=android --org dz.ailati --project-name ailati_dz .
