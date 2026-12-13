@@ -21,7 +21,7 @@ jobs:
         uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: "21"
+          java-version: "17"
 
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
@@ -29,26 +29,29 @@ jobs:
           channel: stable
           cache: true
 
-      - name: Extract Flutter project
-        run: unzip -o ailati_dz_family_phase1.zip -d .
+      - name: Extract V89 Flutter project
+        run: unzip -o ailati_dz_development_v89.zip -d .
 
       - name: Generate Android project files
+        working-directory: v88work/v74work
         run: flutter create --platforms=android --org dz.ailati --project-name ailati_dz .
 
       - name: Configure Firebase Android
+        working-directory: v88work/v74work
         run: python3 tool_configure_firebase.py
 
       - name: Get dependencies
+        working-directory: v88work/v74work
         run: flutter pub get
 
       - name: Build release APK
+        working-directory: v88work/v74work
         run: flutter build apk --release
 
       - name: Upload APK
         uses: actions/upload-artifact@v6
         with:
           name: ailati-dz-android-apk
-          path: build/app/outputs/flutter-apk/app-release.apk
+          path: v88work/v74work/build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
           retention-days: 14
-          
