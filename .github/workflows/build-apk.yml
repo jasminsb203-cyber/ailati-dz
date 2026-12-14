@@ -1,49 +1,5 @@
 
-name: Build Android APK
-
-on:
-  push:
-    branches:
-      - principal
-  workflow_dispatch:
-
-permissions:
-  contents: read
-
-jobs:
-  build:
-    name: Build Ailati DZ V89
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout source
-        uses: actions/checkout@v5
-
-      - name: Set up Java
-        uses: actions/setup-java@v5
-        with:
-          distribution: temurin
-          java-version: "17"
-
-      - name: Set up Flutter
-        uses: subosito/flutter-action@v2
-        with:
-          channel: stable
-          cache: true
-
-      - name: Extract V89 Flutter project
-        run: |
-          test -f ailati_dz_development_v89.zip
-          unzip -o ailati_dz_development_v89.zip -d .
-
-      - name: Check V89 project files
-        working-directory: v88work/v74work
-        run: |
-          test -f pubspec.yaml
-          test -f tool_configure_firebase.py
-          echo "V89 project found successfully"
-
-      - name: Fix Firebase Storage dependency
+      - name: Align Firebase dependencies
         working-directory: v88work/v74work
         run: |
           python3 - <<'PY'
@@ -53,58 +9,31 @@ jobs:
           p = Path("pubspec.yaml")
           content = p.read_text(encoding="utf-8")
 
-          pattern = r"(?m)^(\s*firebase_storage:\s*)\^13\.0\.2\s*$"
-          updated, count = re.subn(
-              pattern,
-              r"\g<1>^14.1.0",
-              content,
-              count=1
-          )
+          versions = {
+              "firebase_core": "5.2.0",
+              "firebase_auth": "7.1.0",
+              "cloud_firestore": "7.2.0",
+              "cloud_functions": "7.1.0",
+              "firebase_storage": "14.1.0",
+          }
 
-          if count:
-              p.write_text(updated, encoding="utf-8")
-              print("Firebase Storage updated to 14.1.0")
-          elif re.search(
-              r"(?m)^\s*firebase_storage:\s*\^14\.1\.0\s*$",
-              content
-          ):
-              print("Firebase Storage already updated")
-          else:
-              raise SystemExit("Firebase Storage version not recognized")
+          for package, version in versions.items():
+              pattern = rf"(?m)^(\s*{package}:\s*)[^\s#]+"
+              content, count = re.subn(
+                  pattern,
+                  lambda m: m.group(1) + "^" + version,
+                  content,
+                  count=1
+              )
+              if count != 1:
+                  raise SystemExit(
+                      f"ERROR: Could not update {package}"
+                  )
+              print(f"{package}: ^{version}")
+
+          p.write_text(content, encoding="utf-8")
           PY
 
-          grep "firebase_storage:" pubspec.yaml
-
-      - name: Generate Android project files
-        working-directory: v88work/v74work
-        run: |
-          flutter create \
-            --platforms=android \
-            --org dz.ailati \
-            --project-name ailati_dz .
-
-      - name: Configure Firebase Android
-        working-directory: v88work/v74work
-        run: |
-          cp ../../google-services.json ./google-services.json
-          python3 tool_configure_firebase.py
-
-      - name: Get dependencies
-        working-directory: v88work/v74work
-        run: flutter pub get
-
-      - name: Analyze Flutter project
-        working-directory: v88work/v74work
-        run: flutter analyze --no-pub
-
-      - name: Build release APK
-        working-directory: v88work/v74work
-        run: flutter build apk --release
-
-      - name: Upload APK
-        uses: actions/upload-artifact@v6
-        with:
-          name: ailati-dz-v89-android-apk
-          path: v88work/v74work/build/app/outputs/flutter-apk/app-release.apk
-          if-no-files-found: error
-          retention-days: 14
+          echo "Firebase versions after correction:"
+          grep -E "firebase_core:|firebase_auth:|cloud_firestore:|cloud_functions:|firebase_storage:" pubspec.yaml
+          
