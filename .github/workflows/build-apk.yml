@@ -36,4 +36,3 @@
 
           echo "Firebase versions after correction:"
           grep -E "firebase_core:|firebase_auth:|cloud_firestore:|cloud_functions:|firebase_storage:" pubspec.yaml
-          
