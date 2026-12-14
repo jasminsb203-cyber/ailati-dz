@@ -1,13 +1,14 @@
 
       - name: Align Firebase dependencies
         working-directory: v88work/v74work
+        shell: bash
         run: |
           python3 - <<'PY'
           from pathlib import Path
           import re
 
-          p = Path("pubspec.yaml")
-          content = p.read_text(encoding="utf-8")
+          path = Path("pubspec.yaml")
+          content = path.read_text(encoding="utf-8")
 
           versions = {
               "firebase_core": "5.2.0",
@@ -18,21 +19,24 @@
           }
 
           for package, version in versions.items():
-              pattern = rf"(?m)^(\s*{package}:\s*)[^\s#]+"
+              pattern = rf"(?m)^([ \t]*{re.escape(package)}:[ \t]*)[^\s#]+"
               content, count = re.subn(
                   pattern,
-                  lambda m: m.group(1) + "^" + version,
+                  lambda match: match.group(1) + "^" + version,
                   content,
                   count=1
               )
+
               if count != 1:
                   raise SystemExit(
-                      f"ERROR: Could not update {package}"
+                      f"ERROR: Cannot find dependency: {package}"
                   )
+
               print(f"{package}: ^{version}")
 
-          p.write_text(content, encoding="utf-8")
+          path.write_text(content, encoding="utf-8")
           PY
 
-          echo "Firebase versions after correction:"
-          grep -E "firebase_core:|firebase_auth:|cloud_firestore:|cloud_functions:|firebase_storage:" pubspec.yaml
+          echo "Firebase dependency verification:"
+          grep -E "^[[:space:]]*(firebase_core|firebase_auth|cloud_firestore|cloud_functions|firebase_storage):" pubspec.yaml
+          
