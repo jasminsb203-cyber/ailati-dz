@@ -29,8 +29,14 @@ jobs:
           channel: stable
           cache: true
 
-      - name: Extract V89 Flutter project
-        run: unzip -o ailati_dz_development_v89.zip -d .
+        - name: Fix Firebase Storage dependency
+        working-directory: v88work/v74work
+        run: |
+          echo "الإصدار قبل التصحيح:"
+          grep "firebase_storage:" pubspec.yaml
+          sed -i 's/firebase_storage: \^13\.0\.2/firebase_storage: ^14.1.0/' pubspec.yaml
+          echo "الإصدار بعد التصحيح:"
+          grep "firebase_storage:" pubspec.yaml
 
       - name: Generate Android project files
         working-directory: v88work/v74work
