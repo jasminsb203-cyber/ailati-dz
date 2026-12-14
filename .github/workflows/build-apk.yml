@@ -3,7 +3,8 @@ name: Build Android APK
 
 on:
   push:
-    branches: [main]
+    branches:
+      - principal
   workflow_dispatch:
 
 permissions:
@@ -11,53 +12,110 @@ permissions:
 
 jobs:
   build:
+    name: Build Ailati DZ V89
     runs-on: ubuntu-latest
 
     steps:
+      # 1. تحميل ملفات المستودع
       - name: Checkout source
         uses: actions/checkout@v5
 
+      # 2. إعداد Java
       - name: Set up Java
         uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "17"
 
+      # 3. إعداد Flutter
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
           channel: stable
           cache: true
 
-        - name: Fix Firebase Storage dependency
+      # 4. استخراج النسخة V89
+      - name: Extract V89 Flutter project
+        run: |
+          unzip -o ailati_dz_development_v89.zip -d .
+          echo "V89 extracted successfully"
+
+      # 5. تصحيح إصدار Firebase Storage
+      - name: Fix Firebase Storage dependency
         working-directory: v88work/v74work
         run: |
-          echo "الإصدار قبل التصحيح:"
-          grep "firebase_storage:" pubspec.yaml
-          sed -i 's/firebase_storage: \^13\.0\.2/firebase_storage: ^14.1.0/' pubspec.yaml
-          echo "الإصدار بعد التصحيح:"
+          echo "Checking Firebase Storage version..."
           grep "firebase_storage:" pubspec.yaml
 
+          python3 - <<'PY'
+          from pathlib import Path
+
+          p = Path("pubspec.yaml")
+          content = p.read_text()
+
+          old = "firebase_storage: ^13.0.2"
+          new = "firebase_storage: ^14.1.0"
+
+          if old in content:
+              content = content.replace(old, new, 1)
+              p.write_text(content)
+              print("Firebase Storage dependency updated.")
+          elif new in content:
+              print("Firebase Storage is already updated.")
+          else:
+              raise SystemExit(
+                  "ERROR: firebase_storage dependency not found "
+                  "with the expected version."
+              )
+          PY
+
+          echo "Version after correction:"
+          grep "firebase_storage:" pubspec.yaml
+
+      # 6. إنشاء ملفات Android
       - name: Generate Android project files
         working-directory: v88work/v74work
-        run: flutter create --platforms=android --org dz.ailati --project-name ailati_dz .
+        run: |
+          flutter create \
+            --platforms=android \
+            --org dz.ailati \
+            --project-name ailati_dz .
 
+      # 7. إعداد Firebase Android
       - name: Configure Firebase Android
         working-directory: v88work/v74work
-        run: python3 tool_configure_firebase.py
+        run: |
+          python3 tool_configure_firebase.py
 
+      # 8. التحقق من إصدارات Firebase
+      - name: Check Firebase dependencies
+        working-directory: v88work/v74work
+        run: |
+          grep -E "firebase_core:|firebase_auth:|cloud_firestore:|cloud_functions:|firebase_storage:" pubspec.yaml
+
+      # 9. تحميل المكتبات
       - name: Get dependencies
         working-directory: v88work/v74work
-        run: flutter pub get
+        run: |
+          flutter pub get
 
+      # 10. فحص المشروع
+      - name: Analyze Flutter project
+        working-directory: v88work/v74work
+        run: |
+          flutter analyze --no-pub
+
+      # 11. إنشاء APK
       - name: Build release APK
         working-directory: v88work/v74work
-        run: flutter build apk --release
+        run: |
+          flutter build apk --release
 
+      # 12. حفظ APK للتحميل
       - name: Upload APK
         uses: actions/upload-artifact@v6
         with:
-          name: ailati-dz-android-apk
+          name: ailati-dz-v89-android-apk
           path: v88work/v74work/build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
           retention-days: 14
